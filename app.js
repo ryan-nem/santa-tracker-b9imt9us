@@ -60,7 +60,7 @@
       var lon = unwrap(prevLon, src.lon);
       var node = {
         kind: h ? 'house' : 'wp', name: h ? h.name : src.n, lat: src.lat, lon: lon, t: t,
-        dwell: h ? 0.1 : (opts.cookie ? 0.17 : 0.07), cookie: !!opts.cookie,
+        dwell: h ? 0.1 : (opts.cookie ? 0.17 : 0.07), cookie: !!opts.cookie, pass: opts.pass || null,
         hi: src.hi, fact: src.fact, house: h || null
       };
       nodes.push(node);
@@ -85,6 +85,9 @@
   var housesByTime = D.houses.slice().sort(function (a, b) { return a.t - b.t; });
   var TOTAL_KM = nodes[N - 1].cum;
   var STOP_COUNT = N - 2;
+
+  // When the `pass` joke on the flight into stop i begins.
+  function passT(i) { var a = nodes[i - 1], b = nodes[i]; return a.dep + (b.t - a.dep) * b.pass.from; }
 
   function posAt(t) {
     if (t <= nodes[0].t) return { i: 0, lat: nodes[0].lat, lon: nodes[0].lon, moving: false, dist: 0, speed: 0, phase: 'prelaunch' };
@@ -346,6 +349,7 @@
     }
     if (p.i === 0) return 'Santa has lifted off from the North Pole!';
     if (p.i === N - 2) return 'Santa is flying home to the North Pole';
+    if (b.pass && t >= passT(p.i + 1)) return b.pass.status;
     var near = nearestWp(p);
     if (near.km < 700) return 'Santa is flying near ' + near.node.name;
     return 'Santa is flying from ' + a.name.split(',')[0] + ' to ' + b.name.split(',')[0];
@@ -460,6 +464,7 @@
     // house arrival celebration
     if (state.prevT !== null) {
       D.houses.forEach(function (h) { if (state.prevT < h.t && t >= h.t && t - state.prevT < 0.6) celebrate(h); });
+      nodes.forEach(function (n, i) { if (n.pass && state.prevT < passT(i) && t >= passT(i) && t - state.prevT < 0.6) banner(n.pass.note); });
     }
     state.prevT = t;
     updateVisited();
