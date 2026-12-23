@@ -9,7 +9,7 @@
   <title>Santa Tracker</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%85%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <div id="map" role="application" aria-label="World map showing where Santa is"></div>
@@ -19,7 +19,8 @@
       <h1>🎅 Santa Tracker</h1>
       <p id="status" aria-live="polite">Loading Santa's location...</p>
     </header>
-    <nav class="controls" aria-label="Tracker controls">
+    <button class="btn toggle" id="btnToggle" data-act="buttons" aria-expanded="true" aria-controls="controls" title="Hide buttons"><span class="ic" aria-hidden="true">✕</span><span class="t">Hide</span></button>
+    <nav class="controls" id="controls" aria-label="Tracker controls">
       <button class="btn" data-act="replay"  title="Watch Santa's whole trip"><span aria-hidden="true">▶️</span><span class="t">Replay</span></button>
       <button class="btn" data-act="follow"  aria-pressed="false" title="Follow Santa"><span aria-hidden="true">🎥</span><span class="t">Follow</span></button>
       <button class="btn" data-act="houses"  aria-pressed="false" title="Family houses"><span aria-hidden="true">🏠</span><span class="t">Houses</span></button>
@@ -71,7 +72,7 @@
   <canvas id="confetti" aria-hidden="true"></canvas>
 
   <script src="vendor/leaflet.js"></script>
-  <script src="data.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="data.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
