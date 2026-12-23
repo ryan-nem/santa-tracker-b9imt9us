@@ -159,6 +159,12 @@
     zoomControl: false, zoomSnap: 0.25, maxBounds: WORLD, maxBoundsViscosity: 1, worldCopyJump: false, attributionControl: true
   });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  // Following Santa re-centers the map constantly, so the zoom buttons must also change the zoom it follows at.
+  $('.leaflet-control-zoom').addEventListener('click', function (e) {
+    var b = e.target.closest('a'); if (!b || !state.follow) return;
+    var z = map.getZoom() + (b.classList.contains('leaflet-control-zoom-in') ? 1 : -1);
+    state.followZoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), z));
+  }, true);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 10, noWrap: true,
     attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, USGS, and contributors'
