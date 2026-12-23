@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b1d3a">
+  <title>Santa Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%85%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+  <div id="map" role="application" aria-label="World map showing where Santa is"></div>
+
+  <div class="bar">
+    <header class="title">
+      <h1>🎅 Santa Tracker</h1>
+      <p id="status" aria-live="polite">Loading Santa's location...</p>
+    </header>
+    <nav class="controls" aria-label="Tracker controls">
+      <button class="btn" data-act="replay"  title="Watch Santa's whole trip"><span aria-hidden="true">▶️</span><span class="t">Replay</span></button>
+      <button class="btn" data-act="follow"  aria-pressed="false" title="Follow Santa"><span aria-hidden="true">🎥</span><span class="t">Follow</span></button>
+      <button class="btn" data-act="houses"  aria-pressed="false" title="Family houses"><span aria-hidden="true">🏠</span><span class="t">Houses</span></button>
+      <button class="btn adv" data-act="night"  aria-pressed="false" title="Show night and day"><span aria-hidden="true">🌙</span><span class="t">Night</span></button>
+      <button class="btn adv" data-act="sound"  aria-pressed="false" title="Sleigh bells"><span aria-hidden="true">🔔</span><span class="t">Bells</span></button>
+      <button class="btn" data-act="a11y"   aria-pressed="false" title="Easy-read mode: bigger text, high contrast, less motion"><span aria-hidden="true">♿</span><span class="t">Easy Read</span></button>
+      <button class="btn" data-act="tv"     aria-pressed="false" title="TV mode for casting"><span aria-hidden="true">📺</span><span class="t">TV</span></button>
+      <button class="btn adv" data-act="time"   aria-pressed="false" title="Time machine"><span aria-hidden="true">⏱️</span><span class="t">Time</span></button>
+    </nav>
+  </div>
+
+  <section id="housesPanel" class="panel" hidden aria-label="Family houses">
+    <h2>🏠 Family houses</h2>
+    <ul id="houseList"></ul>
+  </section>
+
+  <section class="hud" aria-label="Santa stats">
+    <div class="tile"><span class="k">🎁 Presents</span><span class="v" id="sPresents">0</span></div>
+    <div class="tile tv-hide"><span class="k">🍪 Cookies eaten</span><span class="v" id="sCookies">0</span></div>
+    <div class="tile tv-hide"><span class="k">🧭 Miles flown</span><span class="v" id="sMiles">0</span></div>
+    <div class="tile"><span class="k">⚡ Speed</span><span class="v" id="sSpeed">0</span></div>
+    <div class="tile"><span class="k">🕒 Time where Santa is</span><span class="v" id="sLocal">-</span></div>
+    <div class="tile tv-hide"><span class="k">🦌 Reindeer</span><span class="v" id="sReindeer">-</span></div>
+    <div class="tile wide"><span class="k">🏠 Next family stop</span><span class="v" id="sNext">-</span></div>
+  </section>
+
+  <div id="replayBar" class="floatbar" hidden>
+    <button class="btn" id="rpPause" aria-label="Pause or play replay">⏸️</button>
+    <div class="prog" aria-hidden="true"><i id="rpFill"></i></div>
+    <button class="btn" id="rpSlow" title="Slower replay">🐢</button>
+    <button class="btn" id="rpFast" title="Faster replay">🐇</button>
+    <button class="btn" id="rpExit">✖ <span class="t">Back to live</span></button>
+  </div>
+
+  <div id="tmBar" class="floatbar" hidden>
+    <label for="tm" class="tmlabel">Time machine: <b id="tmText"></b></label>
+    <input id="tm" type="range" min="0" max="1" step="0.005">
+    <button class="btn" id="tmLive">Back to live</button>
+  </div>
+
+  <div id="cta" class="cta" hidden></div>
+  <div id="banner" role="status" aria-live="polite"></div>
+  <div id="rotate" role="note">📱↔️ Turn your phone sideways for the best TV view</div>
+
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="card" id="modalCard"></div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="data.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
