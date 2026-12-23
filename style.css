@@ -59,6 +59,21 @@ button { font: inherit; }
   .tile .v { font-size: .9rem; }
 }
 
+/* ---------- zoom buttons: side by side, lifted clear of the stats and floating bars ---------- */
+.leaflet-right .leaflet-control-zoom {
+  display: flex; flex-direction: row-reverse; margin-right: calc(.5rem + env(safe-area-inset-right));
+  margin-bottom: calc(var(--hud-h) + var(--zoom-lift, 0rem) + env(safe-area-inset-bottom));
+}
+.leaflet-touch .leaflet-control-zoom a.leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom a.leaflet-control-zoom-out,
+.leaflet-control-zoom a.leaflet-control-zoom-in, .leaflet-control-zoom a.leaflet-control-zoom-out {
+  width: 44px; height: 44px; line-height: 44px; font-size: 26px; border: 0; border-radius: 0;
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in { border-left: 1px solid #ccc !important; }
+body:has(#replayBar:not([hidden])) { --zoom-lift: 3.8rem; }
+body:has(#tmBar:not([hidden])) { --zoom-lift: 5.2rem; }
+@media (max-width: 640px) { body.a11y:has(#replayBar:not([hidden])) { --zoom-lift: 7.4rem; } } /* bar wraps to two rows */
+body.tv .leaflet-right .leaflet-control-zoom { margin-right: calc(30vw + 1rem); }
+
 /* ---------- house list ---------- */
 .panel {
   position: absolute; z-index: 1001; left: max(.5rem, env(safe-area-inset-left));
