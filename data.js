@@ -48,7 +48,9 @@ window.SANTA_DATA = {
 
   // Route in the order Santa flies it (west, sweeping north and south).
   // Strings are house ids. Arrays: [name, lat, lon, UTC offset, greeting, fun fact, options]
-  // Options: cookie (milk and cookie stop), m (force local minutes after midnight).
+  // Options: cookie (milk and cookie stop), m (force local minutes after midnight),
+  // pass (a joke on the way in: `from` is how far along the flight it starts, 0 to 1,
+  // `status` shows at the top until he lands, `note` pops up once for a few seconds).
   route: [
     ['Kiritimati, Kiribati', 1.87, -157.4, 14, 'Merry Christmas!', "It's the first big place on Earth to reach Dec 25. Its name is the local spelling of the word Christmas!"],
     ['Suva, Fiji', -18.14, 178.44, 12, 'Bula!', 'Fiji has more than 300 islands, so Santa does a lot of island hopping.'],
@@ -67,7 +69,8 @@ window.SANTA_DATA = {
     ['Dhaka, Bangladesh', 23.81, 90.41, 6, 'Shubho Borodin!', 'Dhaka is known as the rickshaw capital of the world.'],
     ['Delhi, India', 28.61, 77.21, 5.5, 'Merry Christmas!', 'Some families in India decorate banana or mango trees instead of pine trees.'],
     ['Mumbai, India', 19.08, 72.88, 5.5, 'Merry Christmas!', 'Mumbai is home to Bollywood, one of the biggest movie industries in the world.'],
-    ['Dubai, UAE', 25.2, 55.27, 4, 'Eid milad majid!', "Dubai has the world's tallest building, the Burj Khalifa. Santa gets a great view from up there.", { cookie: true }],
+    ['Dubai, UAE', 25.2, 55.27, 4, 'Eid milad majid!', "Dubai has the world's tallest building, the Burj Khalifa. Santa gets a great view from up there.", { cookie: true,
+      pass: { from: 0.5, status: 'Santa is number 412 in line at the Strait of Hormuz 🚢', note: '🚢 Slight delay at the Strait of Hormuz. Then Santa remembered the sleigh flies. 🛷' } }],
     ['Moscow, Russia', 55.75, 37.62, 3, 'S Rozhdestvom!', 'Many Russian families celebrate Christmas on January 7. Grandfather Frost brings gifts on New Year.'],
     ['Istanbul, Turkey', 41.01, 28.98, 3, 'Mutlu Noeller!', 'Istanbul sits on two continents, Europe and Asia.'],
     ['Cairo, Egypt', 30.04, 31.24, 2, 'Eid milad majid!', 'Santa flies right past pyramids that are about 4,500 years old.'],
