@@ -251,11 +251,7 @@
   /* ------------------------------------------------------------------ */
   /* House popup + list                                                  */
   /* ------------------------------------------------------------------ */
-  var SAYS = [
-    function (h) { return 'Ho ho ho! I checked my list twice, and everyone at ' + h.short + ' is on the Nice List!'; },
-    function () { return "Rudolph says hi! Please leave out cookies and carrots. Now off to sleep, because I'm shy!"; },
-    function (h) { return "I can't wait to visit " + h.place + "! My reindeer are warmed up and ready."; }
-  ];
+  function santaSays(h) { return h.msg || ('Ho ho ho, ' + h.short + '! My reindeer and I are on our way. Get ready for a merry Christmas! 🎁'); }
   function buildHousePopup(h) {
     var el = document.createElement('div');
     el.className = 'house-pop';
@@ -267,7 +263,7 @@
       '<p>🛷 Stops before here: <b data-r="stops"></b></p>' +
       '<p>⭐ Nice List: <b>100% nice!</b></p>' +
       '<p>🍪 Cookie meter: <span data-r="cookie"></span></p><div class="meter"><i data-r="meter"></i></div>' +
-      '<p class="say">' + esc(SAYS[hash(h.id) % SAYS.length](h)) + '</p>';
+      '<p class="say">' + esc(santaSays(h)) + '</p>';
     return el;
   }
   function houseStatus(h, t) {
@@ -285,9 +281,10 @@
     q('at').textContent = fmt(tMs(h.t), h.tz, dayOpts) + ' (' + fmt(tMs(h.t), undefined, clockOpts) + ' your time)';
     var before = 0; nodes.forEach(function (n) { if (n.kind !== 'pole' && n.t < h.t && n.t > t) before++; });
     q('stops').textContent = s.code === 'before' ? before + ' more' : 'done';
-    var ready = s.code === 'before' ? Math.max(0, Math.min(5, Math.round(5 * (1 - (h.t - t) / 6)))) : 5;
-    q('cookie').textContent = s.code === 'before' ? ready + ' of 5 cookies baked' : 'All eaten, only crumbs! 🍪';
-    q('meter').style.width = (ready * 20) + '%';
+    var ck = h.cookie || ['chocolate chip', 5], total = ck[1];
+    var ready = s.code === 'before' ? Math.max(0, Math.min(total, Math.round(total * (1 - (h.t - t) / 6)))) : total;
+    q('cookie').textContent = s.code === 'before' ? ready + ' of ' + total + ' ' + ck[0] + ' cookies baked 🍪' : 'Yum! Santa ate ' + total + ' ' + ck[0] + ' cookies. Rudolph got the carrots! 🥕';
+    q('meter').style.width = Math.round(100 * ready / total) + '%';
   }
 
   var houseList = $('#houseList');

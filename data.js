@@ -8,6 +8,7 @@
  * Americas. House times are fixed on purpose.
  *
  * To change a house: edit its entry below. `icon` is any emoji.
+ * `msg` is Santa's note in the popup. `cookie` is [kind, how many] for the cookie meter.
  * Pins are general (city-level), not exact addresses.
  */
 window.SANTA_DATA = {
@@ -17,22 +18,31 @@ window.SANTA_DATA = {
 
   houses: [
     { id: 'jordan', name: "Jordan & Scottie's House", short: 'Jordan & Scottie', icon: '🚒', color: '#e8590c',
-      place: 'Denver Tech Center, Denver, CO', lat: 39.62, lon: -104.89, tz: 'America/Denver', off: -7, m: -30, cluster: 'CO', ci: 0 },
+      msg: "Ho ho HO, Jordan & Scottie! My reindeer are zooming your way and Rudolph's nose is glowing extra bright tonight! 🔴", cookie: ["chocolate chip", 6],
+      place: 'Denver, CO', lat: 39.62, lon: -104.89, tz: 'America/Denver', off: -7, m: -30, cluster: 'CO', ci: 0 },
     { id: 'mason', name: "Mason & Kendall's House", short: 'Mason & Kendall', icon: '🚛', svg: 'garbage', color: '#2f9e44',
+      msg: "Jingle jingle, Mason & Kendall! My sleigh is packed with surprises and I'm coming in fast. Hold on to your stockings! 🧦", cookie: ["sugar", 5],
       place: 'Highlands Ranch, CO', lat: 39.55, lon: -104.97, tz: 'America/Denver', off: -7, m: -20, cluster: 'CO', ci: 1 },
     { id: 'hudson', name: "Hudson's House", short: 'Hudson', icon: '🦖', color: '#1c7ed6',
+      msg: "Ho ho ho, Hudson! Dasher and Dancer are racing each other to your house. Snuggle in, close your eyes, and dream big! ✨", cookie: ["gingerbread", 8],
       place: 'Lakewood, CO', lat: 39.70, lon: -105.12, tz: 'America/Denver', off: -7, m: -10, cluster: 'CO', ci: 2 },
     { id: 'holly', name: "Holly & Steve's House", short: 'Holly & Steve', icon: '🦌', color: '#9c36b5',
+      msg: "Merry Christmas, Holly & Steve! Way out where it's quiet and snowy, my sleigh bells will sound extra loud. Jingle jingle! 🔔", cookie: ["peanut butter", 7],
       place: 'North of Boulder, CO', lat: 40.20, lon: -105.35, tz: 'America/Denver', off: -7, m: 0, cluster: 'CO', ci: 3 },
     { id: 'theo', name: "Theo & Everly's House", short: 'Theo & Everly', icon: '🏒', svg: 'hockey', color: '#e03131',
+      msg: "Brrr, it's snowy up there, Theo & Everly, and my reindeer LOVE it! We'll glide in on a sparkly snow trail. Save me a cookie! ❄️", cookie: ["maple", 5],
       place: 'Swift Current, Saskatchewan', lat: 50.29, lon: -107.79, tz: 'America/Regina', off: -6, m: -10 },
     { id: 'terry', name: "Auntie Terry's House", short: 'Auntie Terry', icon: '🐱', color: '#0c8599',
+      msg: "Ho ho ho! The elves told me everyone at Auntie Terry's house has been wonderful this year. I'm loading up the very best presents now! 🧝", cookie: ["snickerdoodle", 7],
       place: 'Buffalo Grove, IL', lat: 42.15, lon: -87.96, tz: 'America/Chicago', off: -6, m: -30 },
     { id: 'ahmama', name: "Ahmama & Ahpapa's House", short: 'Ahmama & Ahpapa', icon: '🐊', color: '#74b816',
+      msg: "Ahmama & Ahpapa, you're my FIRST family stop tonight! Rudolph spotted the sunshine from way up high. Here comes the sleigh! 🛷", cookie: ["lemon sugar", 6],
       place: 'St. Augustine, FL', lat: 29.90, lon: -81.31, tz: 'America/New_York', off: -5, m: 0 },
     { id: 'grandma', name: "Grandma & Grandpa's House", short: 'Grandma & Grandpa', icon: '🌵', color: '#f08c00',
+      msg: "Grandma & Grandpa, the desert sky is full of stars, which is perfect for flying! Watch for sleigh tracks in the morning. Yee-haw, ho ho ho! 🌵", cookie: ["star-shaped", 6],
       place: 'Goodyear, AZ', lat: 33.44, lon: -112.36, tz: 'America/Phoenix', off: -7, m: 20 },
     { id: 'sadie', name: "Sadie & Sabrina's House", short: 'Sadie & Sabrina', icon: '🦄', color: '#d6336c',
+      msg: "Sadie & Sabrina, I saved a sparkly stop for last! The reindeer are doing a happy dance over the bay just for you. Woo-hoo! 🦄", cookie: ["rainbow sprinkle", 9],
       place: 'San Francisco, CA', lat: 37.77, lon: -122.42, tz: 'America/Los_Angeles', off: -8, m: 30 }
   ],
 
