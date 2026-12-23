@@ -528,6 +528,14 @@
     if (on && state.night) setNight(false);
     setTimeout(function () { map.invalidateSize(); }, 50);
   }
+  // One tap hides or shows every feature button. Whatever is switched on stays on.
+  function setButtons(show) {
+    var b = $('#btnToggle'), label = show ? 'Hide buttons' : 'Show buttons';
+    document.body.classList.toggle('btns-hidden', !show);
+    b.setAttribute('aria-expanded', String(show)); b.setAttribute('aria-label', label); b.title = label;
+    $('.ic', b).textContent = show ? '✕' : '☰'; $('.t', b).textContent = show ? 'Hide' : 'Show';
+    try { localStorage.setItem('santa-buttons', show ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
   var wakeLock = null;
   function requestWake() { try { if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) { /* ignore */ } }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && (state.tv || state.mode === 'replay')) requestWake(); });
@@ -613,6 +621,7 @@
     else if (a === 'a11y') setA11y(!state.a11y);
     else if (a === 'tv') setTV(!state.tv);
     else if (a === 'time') setTimeMachine($('#tmBar').hidden);
+    else if (a === 'buttons') setButtons(document.body.classList.contains('btns-hidden'));
     else if (a === 'recap') showRecap(false);
     else if (a === 'share') share();
     else if (a === 'close') closeModal();
@@ -634,6 +643,8 @@
   state.t = liveT();
   var storedA11y = false; try { storedA11y = localStorage.getItem('santa-a11y') === '1'; } catch (e) { /* ignore */ }
   if (params.get('a11y') === '1' || storedA11y) setA11y(true);
+  var storedButtons = null; try { storedButtons = localStorage.getItem('santa-buttons'); } catch (e) { /* ignore */ }
+  setButtons(storedButtons !== '0');
   if (params.get('tv') === '1') setTV(true);
   if (params.get('t') !== null && !isNaN(parseFloat(params.get('t')))) {
     state.mode = 'scrub'; state.t = parseFloat(params.get('t')); setTimeMachine(true); $('#tm').value = state.t; tmUpdate();
