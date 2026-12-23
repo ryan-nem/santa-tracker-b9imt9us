@@ -16,15 +16,15 @@ window.SANTA_DATA = {
   pole: { lat: 83, lon: -157.4 },
 
   houses: [
-    { id: 'jordan', name: "Jordan & Scottie's House", short: 'Jordan & Scottie', icon: '🦊', color: '#e8590c',
+    { id: 'jordan', name: "Jordan & Scottie's House", short: 'Jordan & Scottie', icon: '🚒', color: '#e8590c',
       place: 'Denver Tech Center, Denver, CO', lat: 39.62, lon: -104.89, tz: 'America/Denver', off: -7, m: -30, cluster: 'CO', ci: 0 },
-    { id: 'mason', name: "Mason & Kendall's House", short: 'Mason & Kendall', icon: '🐼', color: '#2f9e44',
+    { id: 'mason', name: "Mason & Kendall's House", short: 'Mason & Kendall', icon: '🚛', svg: 'garbage', color: '#2f9e44',
       place: 'Highlands Ranch, CO', lat: 39.55, lon: -104.97, tz: 'America/Denver', off: -7, m: -20, cluster: 'CO', ci: 1 },
     { id: 'hudson', name: "Hudson's House", short: 'Hudson', icon: '🦖', color: '#1c7ed6',
       place: 'Lakewood, CO', lat: 39.70, lon: -105.12, tz: 'America/Denver', off: -7, m: -10, cluster: 'CO', ci: 2 },
     { id: 'holly', name: "Holly & Steve's House", short: 'Holly & Steve', icon: '🦌', color: '#9c36b5',
       place: 'North of Boulder, CO', lat: 40.20, lon: -105.35, tz: 'America/Denver', off: -7, m: 0, cluster: 'CO', ci: 3 },
-    { id: 'theo', name: "Theo & Everly's House", short: 'Theo & Everly', icon: '🍁', color: '#e03131',
+    { id: 'theo', name: "Theo & Everly's House", short: 'Theo & Everly', icon: '🏒', svg: 'hockey', color: '#e03131',
       place: 'Swift Current, Saskatchewan', lat: 50.29, lon: -107.79, tz: 'America/Regina', off: -6, m: -10 },
     { id: 'terry', name: "Auntie Terry's House", short: 'Auntie Terry', icon: '🐱', color: '#0c8599',
       place: 'Buffalo Grove, IL', lat: 42.15, lon: -87.96, tz: 'America/Chicago', off: -6, m: -30 },

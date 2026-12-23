@@ -25,6 +25,11 @@
   // Minutes after local midnight when the stop has no explicit `m`.
   function autoM(off) { return off >= -5 ? -180 * (off + 5) / 19 : 0; }
 
+  var ICONS = {
+    hockey: '<svg class="ico" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5 15 19.5H20.5"/><path d="M18 2.5 9 19.5H3.5"/><circle cx="12" cy="22" r="1.6" fill="#212529" stroke="none"/></svg>',
+    garbage: '<svg class="ico" viewBox="0 0 32 24" width="1.45em" height="1.1em" aria-hidden="true"><rect x="1" y="4" width="19" height="13" rx="2.5" fill="#fff" stroke="#1b5e20"/><path d="M5 7v7M9 7v7M13 7v7M17 7v7" stroke="#2f9e44" stroke-width="1.4" stroke-linecap="round"/><path d="M21 8h5.5l3.5 4.5V17H21z" fill="#ffd43b" stroke="#1b5e20"/><path d="M23 9.8h3.2l2 2.7H23z" fill="#a5d8ff"/><circle cx="7" cy="18.5" r="3" fill="#212529"/><circle cx="7" cy="18.5" r="1.1" fill="#adb5bd"/><circle cx="25" cy="18.5" r="3" fill="#212529"/><circle cx="25" cy="18.5" r="1.1" fill="#adb5bd"/></svg>'
+  };
+  function iconHtml(h) { return h.svg && ICONS[h.svg] ? ICONS[h.svg] : esc(h.icon); }
   var houseById = {};
   D.houses.forEach(function (h) { houseById[h.id] = h; });
 
@@ -146,7 +151,7 @@
   var params = new URLSearchParams(location.search);
   var state = {
     mode: 'live', t: 0, prevT: null, paused: false, rate: 0, rStart: 0, rEnd: 0, rSeconds: 45,
-    follow: false, followZoom: 4, night: false, sound: false, a11y: false, tv: false,
+    follow: false, followZoom: 4, replayCam: false, camZ: 3.25, speedMul: 1, night: false, sound: false, a11y: false, tv: false,
     openHouse: null, p: null, lastHud: -1, lastVisited: -1, lastFlake: 0, lastLat: 0, lastLon: 0
   };
   function liveT() { return (Date.now() - EPOCH) / HR; }
@@ -156,11 +161,11 @@
   /* ------------------------------------------------------------------ */
   var WORLD = [[-85, -180], [85, 180]];
   var map = L.map('map', {
-    zoomControl: false, zoomSnap: 0.25, maxBounds: WORLD, maxBoundsViscosity: 1, worldCopyJump: false, attributionControl: true
+    zoomControl: false, zoomSnap: 0.25, maxBounds: [[-85, -540], [85, 540]], worldCopyJump: true, attributionControl: true
   });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 10, noWrap: true,
+    maxZoom: 10,
     attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, USGS, and contributors'
   }).addTo(map);
   map.attributionControl.setPrefix('');
@@ -177,24 +182,33 @@
     document.getElementById('map').classList.toggle('z-low', map.getZoom() < 3.5);
   }
 
+  // Lines and markers near the dateline are drawn in three world copies so the view can scroll across it.
+  function copies(segs) {
+    var out = [];
+    [-360, 0, 360].forEach(function (d) { segs.forEach(function (sg) { out.push(sg.map(function (q) { return [q[0], q[1] + d]; })); }); });
+    return out;
+  }
   // Full route (faint) and trail (bright)
-  var routeLine = L.polyline(splitWrap(nodes.map(function (n) { return [n.lat, n.lon]; })), {
+  var routeLine = L.polyline(copies(splitWrap(nodes.map(function (n) { return [n.lat, n.lon]; }))), {
     color: '#c92a2a', weight: 2, opacity: 0.5, dashArray: '2 7', interactive: false
   }).addTo(map);
   var trail = L.polyline([], { color: '#e03131', weight: 4, opacity: 0.9, interactive: false }).addTo(map);
   var nightPoly = L.polygon([], { stroke: false, fillColor: '#0b1d3a', fillOpacity: 0.35, interactive: false });
 
   // North Pole marker
-  L.marker([D.pole.lat, wrap(D.pole.lon)], {
-    icon: L.divIcon({ className: '', html: '<div class="pole">🎄<small>North Pole</small></div>', iconSize: [70, 56], iconAnchor: [35, 40] }),
-    interactive: false, keyboard: false
-  }).addTo(map);
+  [-360, 0, 360].forEach(function (d) {
+    L.marker([D.pole.lat, wrap(D.pole.lon) + d], {
+      icon: L.divIcon({ className: '', html: '<div class="pole">🎄<small>North Pole</small></div>', iconSize: [70, 56], iconAnchor: [35, 40] }),
+      interactive: false, keyboard: false
+    }).addTo(map);
+  });
 
   // Waypoint markers
   var wpMarkers = [];
   nodes.forEach(function (n, idx) {
     if (n.kind !== 'wp') return;
-    var m = L.circleMarker([n.lat, wrap(n.lon)], { radius: 6, color: '#fff', weight: 2, fillColor: '#adb5bd', fillOpacity: 1 }).addTo(map);
+    [-360, 0, 360].forEach(function (d) {
+    var m = L.circleMarker([n.lat, wrap(n.lon) + d], { radius: 6, color: '#fff', weight: 2, fillColor: '#adb5bd', fillOpacity: 1 }).addTo(map);
     m.bindPopup(function () {
       var local = fmt(tMs(n.t), undefined, dayOpts);
       var el = document.createElement('div');
@@ -204,17 +218,18 @@
       return el;
     }, { maxWidth: 260 });
     wpMarkers.push({ node: n, marker: m });
+    });
   });
 
   // House markers
   function houseIcon(h, offX) {
-    var html = '<div class="house" style="--c:' + h.color + '"><div class="body" aria-hidden="true">' + h.icon + '</div><div class="lbl">' + esc(h.short) + '</div></div>';
+    var html = '<div class="house" style="--c:' + h.color + '"><div class="body" aria-hidden="true">' + iconHtml(h) + '</div><div class="lbl">' + esc(h.short) + '</div></div>';
     return L.divIcon({ className: '', html: html, iconSize: [48, 48], iconAnchor: [24 - offX, 44] });
   }
-  function houseOffset(h) { return h.cluster && map.getZoom() < 9.5 ? (h.ci - 1.5) * 54 : 0; }
+  function houseOffset(h) { return h.cluster && map.getZoom() < 9.5 ? (h.ci - 1.5) * (map.getZoom() >= 3.5 ? 108 : 54) : 0; }
   D.houses.forEach(function (h) {
     h.marker = L.marker([h.lat, h.lon], { icon: houseIcon(h, houseOffset(h)), zIndexOffset: 500, title: h.name, alt: h.name, keyboard: true }).addTo(map);
-    h.marker.bindPopup(function () { h.popupEl = buildHousePopup(h); updateHousePopup(h); return h.popupEl; }, { maxWidth: 300, className: 'house-popup' });
+    h.marker.bindPopup(function () { h.popupEl = buildHousePopup(h); updateHousePopup(h); return h.popupEl; }, { maxWidth: 300, className: 'house-popup', autoPanPaddingTopLeft: [16, 110], autoPanPaddingBottomRight: [16, 110] });
     h.marker.on('popupopen', function () { state.openHouse = h; });
     h.marker.on('popupclose', function () { if (state.openHouse === h) state.openHouse = null; });
   });
@@ -245,7 +260,7 @@
     var el = document.createElement('div');
     el.className = 'house-pop';
     el.innerHTML =
-      '<h3>' + h.icon + ' ' + esc(h.name) + '</h3><div class="sub">' + esc(h.place) + '</div>' +
+      '<h3>' + iconHtml(h) + ' ' + esc(h.name) + '</h3><div class="sub">' + esc(h.place) + '</div>' +
       '<div class="big" data-r="count"></div>' +
       '<p>📏 Santa is <b data-r="dist"></b> away</p>' +
       '<p>🕛 Santa arrives: <b data-r="at"></b></p>' +
@@ -280,7 +295,7 @@
     var li = document.createElement('li');
     var b = document.createElement('button');
     b.className = 'house-row'; b.style.setProperty('--c', h.color); b.type = 'button';
-    b.innerHTML = '<span class="ic" aria-hidden="true">' + h.icon + '</span><span class="rt"><span class="nm">' + esc(h.name) + '</span><span class="sn">' + esc(h.short) + '</span><span class="st" data-r="st"></span></span>';
+    b.innerHTML = '<span class="ic" aria-hidden="true">' + iconHtml(h) + '</span><span class="rt"><span class="nm">' + esc(h.name) + '</span><span class="sn">' + esc(h.short) + '</span><span class="st" data-r="st"></span></span>';
     b.addEventListener('click', function () {
       setFollow(false);
       $('#housesPanel').hidden = true; setPressed('houses', false);
@@ -376,7 +391,7 @@
       for (var i = 0; i <= Math.min(p.i, N - 1); i++) pts.push([nodes[i].lat, nodes[i].lon]);
       if (p.moving) pts.push([p.lat, p.lon]);
     }
-    trail.setLatLngs(pts.length > 1 ? splitWrap(pts) : []);
+    trail.setLatLngs(pts.length > 1 ? copies(splitWrap(pts)) : []);
   }
   function updateVisited() {
     var count = 0; nodes.forEach(function (n) { if (n.t <= state.t) count++; });
@@ -389,12 +404,36 @@
     applyHouseClasses();
   }
 
+  /* Replay pacing: fast over the oceans, slow through the family houses so each name has time to be read. */
+  var R_FAST = 2.2, R_SLOW = 0.3, R_LINGER = 0.06; // sim hours per real second
+  var US_START = housesByTime[0].t - 0.9;
+  var US_END = housesByTime[housesByTime.length - 1].node.dep + 0.2;
+  function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function nearHouse(t) {
+    for (var i = 0; i < housesByTime.length; i++) { var h = housesByTime[i]; if (t > h.t - 0.12 && t < h.node.dep + 0.08) return true; }
+    return false;
+  }
+  function replayRate(t) {
+    if (t <= US_START - 1.5 || t >= US_END + 1.2) return R_FAST;
+    var slow = nearHouse(t) ? R_LINGER : R_SLOW;
+    if (t < US_START) return R_FAST + (slow - R_FAST) * smooth((t - (US_START - 1.5)) / 1.5);
+    if (t > US_END) return slow + (R_FAST - slow) * smooth((t - US_END) / 1.2);
+    return slow;
+  }
+  function replayZoom(t) {
+    var r = replayRate(t), target;
+    if (r >= R_SLOW) target = 3.25 + (R_FAST - r) / (R_FAST - R_SLOW) * (6 - 3.25);
+    else target = 6 + (R_SLOW - r) / (R_SLOW - R_LINGER) * 0.5;
+    state.camZ += (target - state.camZ) * 0.08;
+    return state.camZ;
+  }
+
   var last = performance.now(), lastSec = -1;
   function frame(now) {
     var dt = Math.min(0.25, (now - last) / 1000); last = now;
     if (state.mode === 'live') state.t = liveT();
     else if (state.mode === 'replay' && !state.paused) {
-      state.t += dt * state.rate;
+      state.t += dt * replayRate(state.t) * state.speedMul;
       if (state.t >= state.rEnd) { state.t = state.rEnd; state.paused = true; finishReplay(); }
     }
     render(now);
@@ -403,12 +442,18 @@
   function render(now) {
     var t = state.t, p = posAt(t); state.p = p;
     var ll = [p.lat, wrap(p.lon)];
-    santa.setLatLng(ll);
     updateTrail(p);
-    if (state.follow && (Math.abs(ll[0] - state.lastLat) > 0.005 || Math.abs(ll[1] - state.lastLon) > 0.005)) {
-      state.lastLat = ll[0]; state.lastLon = ll[1];
-      map.setView(ll, Math.max(state.followZoom, map.getMinZoom()), { animate: false });
+    if (state.follow) {
+      var zq = Math.round((state.mode === 'replay' && state.replayCam ? replayZoom(t) : state.followZoom) * 4) / 4;
+      zq = Math.max(zq, map.getMinZoom());
+      if (Math.abs(ll[0] - state.lastLat) > 0.005 || Math.abs(ll[1] - state.lastLon) > 0.005 || Math.abs(zq - map.getZoom()) > 0.01) {
+        state.lastLat = ll[0]; state.lastLon = ll[1];
+        map.setView(ll, zq, { animate: false });
+      }
     }
+    var cLng = map.getCenter().lng;
+    ll = [ll[0], ll[1] + 360 * Math.round((cLng - ll[1]) / 360)];
+    santa.setLatLng(ll);
     // house arrival celebration
     if (state.prevT !== null) {
       D.houses.forEach(function (h) { if (state.prevT < h.t && t >= h.t && t - state.prevT < 0.6) celebrate(h); });
@@ -449,12 +494,12 @@
     var utcH = (ms % 86400000) / HR;
     var sunLon = (12 - utcH) * 15;
     var pts = [];
-    for (var lo = -180; lo <= 180; lo += 3) {
+    for (var lo = -540; lo <= 540; lo += 3) {
       var H = (lo - sunLon) * RAD;
       pts.push([Math.atan(-Math.cos(H) / Math.tan(decl)) / RAD, lo]);
     }
     var pole = decl < 0 ? 85 : -85;
-    pts.push([pole, 180], [pole, -180]);
+    pts.push([pole, 540], [pole, -540]);
     nightPoly.setLatLngs(pts);
   }
 
@@ -551,22 +596,29 @@
   function startReplay(seconds) {
     state.mode = 'replay'; state.paused = false; state.rSeconds = seconds || 45; state.prevT = null;
     state.rStart = T_LAUNCH - 0.25; state.rEnd = T_HOME + 0.3; state.t = state.rStart;
-    state.rate = (state.rEnd - state.rStart) / state.rSeconds;
+    state.camZ = 3.25; state.replayCam = true; state.speedMul = 1;
+    $('#rpSlow').setAttribute('aria-pressed', 'false'); $('#rpFast').setAttribute('aria-pressed', 'false');
     $('#rpPause').textContent = '⏸️'; $('#replayBar').hidden = false; $('#tmBar').hidden = true; setPressed('time', false);
     closeModal(); $('#cta').hidden = true;
-    if (!state.tv) { setFollow(false); fitWorld(); }
+    setFollow(true);
     requestWake();
   }
-  function setReplaySpeed(seconds) { var f = (state.t - state.rStart) / (state.rEnd - state.rStart); state.rSeconds = seconds; state.rate = (state.rEnd - state.rStart) / seconds; state.paused = false; $('#rpPause').textContent = '⏸️'; if (f >= 1) startReplay(seconds); }
+  function setReplaySpeed(mul) {
+    state.speedMul = state.speedMul === mul ? 1 : mul;
+    $('#rpSlow').setAttribute('aria-pressed', String(state.speedMul < 1)); $('#rpFast').setAttribute('aria-pressed', String(state.speedMul > 1));
+  }
   function exitReplay() {
     state.mode = 'live'; state.paused = false; state.prevT = null; $('#replayBar').hidden = true; closeModal();
+    state.replayCam = false;
+    var lt = liveT();
+    if (lt > T_LAUNCH && lt < T_HOME) setFollow(true); else if (!state.tv) { setFollow(false); fitWorld(); }
     state.lastVisited = -1;
   }
   function finishReplay() { $('#rpPause').textContent = '🔁'; showRecap(true); }
 
   // Recap
   function recapHtml(replayJustEnded) {
-    var rows = housesByTime.map(function (h) { return '<li><span>' + h.icon + ' ' + esc(h.name) + '</span><b>' + esc(fmt(tMs(h.t), h.tz, clockOpts)) + '</b></li>'; }).join('');
+    var rows = housesByTime.map(function (h) { return '<li><span>' + iconHtml(h) + ' ' + esc(h.name) + '</span><b>' + esc(fmt(tMs(h.t), h.tz, clockOpts)) + '</b></li>'; }).join('');
     return '<h2 id="mTitle">🎅 Santa\'s ' + D.year + ' Delivery</h2>' +
       '<p class="sub">' + (replayJustEnded ? 'That was the whole trip!' : 'Here is how Santa\'s trip went.') + '</p>' +
       '<div class="grid"><div><b>' + nf.format(Math.round(TOTAL_KM * KM_TO_MI)) + '</b><span>Miles flown</span></div>' +
@@ -621,8 +673,8 @@
     if (state.t >= state.rEnd) { startReplay(state.rSeconds); return; }
     state.paused = !state.paused; this.textContent = state.paused ? '▶️' : '⏸️';
   });
-  $('#rpSlow').addEventListener('click', function () { setReplaySpeed(120); });
-  $('#rpFast').addEventListener('click', function () { setReplaySpeed(30); });
+  $('#rpSlow').addEventListener('click', function () { setReplaySpeed(0.6); });
+  $('#rpFast').addEventListener('click', function () { setReplaySpeed(1.7); });
   $('#rpExit').addEventListener('click', exitReplay);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
   $('#modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
