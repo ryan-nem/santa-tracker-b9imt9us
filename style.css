@@ -72,7 +72,7 @@ button { font: inherit; }
 body:has(#replayBar:not([hidden])) { --zoom-lift: 3.8rem; }
 body:has(#tmBar:not([hidden])) { --zoom-lift: 5.2rem; }
 @media (max-width: 640px) { body.a11y:has(#replayBar:not([hidden])) { --zoom-lift: 7.4rem; } } /* bar wraps to two rows */
-body.tv .leaflet-right .leaflet-control-zoom { margin-right: calc(30vw + 1rem); }
+body.tv .leaflet-right .leaflet-control-zoom { margin-right: var(--side); }
 
 /* ---------- house list ---------- */
 .panel {
@@ -238,23 +238,24 @@ body.slim.a11y .prog i { background: #c92a2a; }
   body.slim.a11y .floatbar { bottom: calc(2.3rem + env(safe-area-inset-bottom)); flex-wrap: wrap; justify-content: space-between; border-radius: 22px; padding: .4rem; }
   body.slim.a11y .rpmid { order: -1; flex: 1 0 90%; }
 }
-body.slim.tv .floatbar { left: max(.5rem, env(safe-area-inset-left)); right: calc(30vw + 1rem); width: auto; transform: none; }
-body.slim.tv #banner { max-width: calc(70vw - 5rem); }
 
 /* ---------- TV mode (phone mirrored to Roku) ---------- */
 .house-row .sn { display: none; }
 .house-row .rt { flex: 1; min-width: 0; }
 html.tv-root { font-size: clamp(14px, min(2.1vw, 3.8vh), 44px); }
-body.tv { --hud-h: 6.4rem; --bar-h: 4.2rem; }
+/* --side is the space kept free on the right for the house list, which is not shown during a replay */
+body.tv { --hud-h: 6.4rem; --bar-h: 4.2rem; --side: calc(30vw + 1rem); }
+body.tv.replaying { --side: max(.5rem, env(safe-area-inset-right)); }
 body.tv .adv, body.tv [data-act="houses"], body.tv [data-act="time"] { display: none; }
 body.tv .btn .t { display: none; }
 body.tv .btn { opacity: .9; }
-body.tv .bar { right: calc(30vw + 1rem); }
+body.tv .bar { right: var(--side); }
 body.tv .title { padding: .3rem .6rem; }
 body.tv .title h1 { font-size: 1.3rem; }
-body.tv .title p { font-size: 1rem; color: #fff; }
+body.tv .title p { font-size: 1rem; color: var(--fg); }
 body.tv .controls { max-width: none; flex-wrap: nowrap; }
 body.tv #housesPanel { display: block !important; left: auto; right: max(.5rem, env(safe-area-inset-right)); width: 30vw; top: max(.5rem, env(safe-area-inset-top)); bottom: .5rem; padding: .4rem; }
+body.tv.replaying #housesPanel { display: none !important; }
 body.tv #housesPanel h2 { font-size: .95rem; margin-bottom: .3rem; }
 body.tv .house-row { padding: .2rem .4rem; border-left-width: 5px; }
 body.tv .house-row .ic { font-size: 1.15rem; }
@@ -263,7 +264,7 @@ body.tv .house-row .nm { display: none; }
 body.tv .house-row .sn { display: block; flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.tv .house-row .st { flex: 0 0 auto; font-size: .85rem; font-weight: 800; white-space: nowrap; }
 body.tv .panel ul { gap: .2rem; }
-body.tv .hud { right: calc(30vw + 1rem); display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+body.tv .hud { right: var(--side); display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
 body.tv .tv-hide { display: none; }
 body.tv .tile.wide { grid-column: span 3; flex: none; }
 body.tv .tile .v { font-size: 1.1rem; }
