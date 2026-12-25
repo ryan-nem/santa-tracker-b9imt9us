@@ -590,6 +590,7 @@
     var replaying = state.mode === 'replay';
     if (replaying) label = show ? 'Hide buttons and stats' : 'Show buttons and stats';
     document.body.classList.toggle('btns-hidden', !show);
+    document.body.classList.toggle('replaying', replaying);
     document.body.classList.toggle('slim', replaying && !show);
     b.setAttribute('aria-expanded', String(show)); b.setAttribute('aria-label', label); b.title = label;
     $('.ic', b).textContent = show ? '✕' : '☰'; $('.t', b).textContent = show ? 'Hide' : 'Show';
