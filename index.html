@@ -9,7 +9,7 @@
   <title>Santa Tracker</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%85%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <div id="map" role="application" aria-label="World map showing where Santa is"></div>
@@ -49,10 +49,13 @@
 
   <div id="replayBar" class="floatbar" hidden>
     <button class="btn" id="rpPause" aria-label="Pause or play replay">⏸️</button>
-    <div class="prog" aria-hidden="true"><i id="rpFill"></i></div>
+    <div class="rpmid">
+      <span class="rpnext" id="rpNext"></span>
+      <div class="prog" aria-hidden="true"><i id="rpFill"></i></div>
+    </div>
     <button class="btn" id="rpSlow" aria-pressed="false" title="Slower replay" aria-label="Slower replay">🐢</button>
     <button class="btn" id="rpFast" aria-pressed="false" title="Faster replay" aria-label="Faster replay">🐇</button>
-    <button class="btn" id="rpExit">✖ <span class="t">Back to live</span></button>
+    <button class="btn" id="rpExit" title="Back to live" aria-label="Back to live">✖ <span class="t">Back to live</span></button>
   </div>
 
   <div id="tmBar" class="floatbar" hidden>
@@ -72,7 +75,7 @@
   <canvas id="confetti" aria-hidden="true"></canvas>
 
   <script src="vendor/leaflet.js"></script>
-  <script src="data.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="data.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
