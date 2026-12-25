@@ -154,7 +154,7 @@
   var params = new URLSearchParams(location.search);
   var state = {
     mode: 'live', t: 0, prevT: null, paused: false, rate: 0, rStart: 0, rEnd: 0, rSeconds: 45,
-    follow: false, followZoom: 4, replayCam: false, camZ: 3.25, speedMul: 1, night: false, sound: false, a11y: false, tv: false,
+    follow: false, followZoom: 4, replayCam: false, buttons: true, camZ: 3.25, speedMul: 1, night: false, sound: false, a11y: false, tv: false,
     openHouse: null, p: null, lastHud: -1, lastVisited: -1, lastFlake: 0, lastLat: 0, lastLon: 0
   };
   function liveT() { return (Date.now() - EPOCH) / HR; }
@@ -368,6 +368,7 @@
     $('#sReindeer').textContent = p.phase === 'stop' ? (nodes[p.i].cookie ? 'Snack break 🥕' : 'Resting 🥕') : "Rudolph's nose " + glow + '% ✨';
     var next = null; for (var i = 0; i < housesByTime.length; i++) if (housesByTime[i].t > t) { next = housesByTime[i]; break; }
     $('#sNext').textContent = next ? next.icon + ' ' + next.short + ' in ' + durShort(next.t - t) : '🎄 All family stops done!';
+    $('#rpNext').textContent = next ? 'Next: ' + next.icon + ' ' + next.short : '🎄 All family stops done!';
     var st = statusText(p, t);
     var el = $('#status'); if (el.textContent !== st) el.textContent = st;
     updateCta(p, t);
@@ -582,11 +583,18 @@
     setTimeout(function () { map.invalidateSize(); }, 50);
   }
   // One tap hides or shows every feature button. Whatever is switched on stays on.
+  // During a replay the same button opens and closes the slim view (`body.slim`), which also tucks away
+  // the title and stats. That choice lasts for the replay only and is not remembered.
   function setButtons(show) {
     var b = $('#btnToggle'), label = show ? 'Hide buttons' : 'Show buttons';
+    var replaying = state.mode === 'replay';
+    if (replaying) label = show ? 'Hide buttons and stats' : 'Show buttons and stats';
     document.body.classList.toggle('btns-hidden', !show);
+    document.body.classList.toggle('slim', replaying && !show);
     b.setAttribute('aria-expanded', String(show)); b.setAttribute('aria-label', label); b.title = label;
     $('.ic', b).textContent = show ? '✕' : '☰'; $('.t', b).textContent = show ? 'Hide' : 'Show';
+    if (replaying) return;
+    state.buttons = show;
     try { localStorage.setItem('santa-buttons', show ? '1' : '0'); } catch (e) { /* ignore */ }
   }
   var wakeLock = null;
@@ -616,6 +624,7 @@
     $('#rpSlow').setAttribute('aria-pressed', 'false'); $('#rpFast').setAttribute('aria-pressed', 'false');
     $('#rpPause').textContent = '⏸️'; $('#replayBar').hidden = false; $('#tmBar').hidden = true; setPressed('time', false);
     closeModal(); $('#cta').hidden = true;
+    setButtons(false);
     setFollow(true);
     requestWake();
   }
@@ -626,6 +635,7 @@
   function exitReplay() {
     state.mode = 'live'; state.paused = false; state.prevT = null; $('#replayBar').hidden = true; closeModal();
     state.replayCam = false;
+    setButtons(state.buttons);
     var lt = liveT();
     if (lt > T_LAUNCH && lt < T_HOME) setFollow(true); else if (!state.tv) { setFollow(false); fitWorld(); }
     state.lastVisited = -1;
@@ -664,6 +674,7 @@
       var tm = $('#tm'); tm.min = T_LAUNCH - 2; tm.max = T_HOME + 2; tm.value = state.t;
       state.mode = 'scrub'; state.prevT = null; $('#replayBar').hidden = true; tmUpdate();
     } else { state.mode = 'live'; state.prevT = null; }
+    setButtons(state.buttons);
   }
   function tmUpdate() { state.t = parseFloat($('#tm').value); $('#tmText').textContent = fmt(tMs(state.t), undefined, dayOpts); }
   $('#tm').addEventListener('input', tmUpdate);
